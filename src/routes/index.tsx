@@ -14,7 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Users, BookOpen, ClipboardList, Trash2 } from "lucide-react";
+import { GraduationCap, Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import { toast, Toaster } from "sonner";
 
 export const Route = createFileRoute("/")({
