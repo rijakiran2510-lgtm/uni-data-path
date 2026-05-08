@@ -107,6 +107,13 @@ function Dashboard() {
               reload={loadAll}
             />
           </TabsContent>
+          <TabsContent value="reports" className="mt-4">
+            <ReportsPanel
+              attendance={attendance}
+              students={students}
+              courses={courses}
+            />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
