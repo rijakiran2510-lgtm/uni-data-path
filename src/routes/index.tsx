@@ -350,3 +350,91 @@ function AttendancePanel({
     </Card>
   );
 }
+
+function ReportsPanel({
+  attendance, students, courses,
+}: { attendance: Attendance[]; students: Student[]; courses: Course[] }) {
+  const summarize = (records: Attendance[]) => {
+    const total = records.length;
+    const present = records.filter((r) => r.status === "Present").length;
+    const absent = records.filter((r) => r.status === "Absent").length;
+    const late = records.filter((r) => r.status === "Late").length;
+    const pct = total ? Math.round((present / total) * 100) : 0;
+    return { total, present, absent, late, pct };
+  };
+
+  const courseRows = courses.map((c) => ({
+    course: c,
+    ...summarize(attendance.filter((a) => a.course_id === c.id)),
+  }));
+
+  const studentRows = students.map((s) => ({
+    student: s,
+    ...summarize(attendance.filter((a) => a.student_id === s.id)),
+  }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BookOpen className="size-5" /> Course-wise Attendance
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {courseRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No courses yet.</p>
+          )}
+          {courseRows.map((row) => (
+            <div key={row.course.id} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="font-medium">{row.course.name}</p>
+                <span className="text-sm font-semibold tabular-nums">{row.pct}%</span>
+              </div>
+              <Progress value={row.pct} />
+              <div className="flex gap-2 text-xs text-muted-foreground">
+                <Badge variant="default">P {row.present}</Badge>
+                <Badge variant="destructive">A {row.absent}</Badge>
+                <Badge variant="secondary">L {row.late}</Badge>
+                <span className="ml-auto">Total: {row.total}</span>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="size-5" /> Student-wise Attendance
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {studentRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No students yet.</p>
+          )}
+          {studentRows.map((row) => (
+            <div key={row.student.id} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium">{row.student.full_name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {row.student.department} · Sem {row.student.semester}
+                  </p>
+                </div>
+                <span className="text-sm font-semibold tabular-nums">{row.pct}%</span>
+              </div>
+              <Progress value={row.pct} />
+              <div className="flex gap-2 text-xs text-muted-foreground">
+                <Badge variant="default">P {row.present}</Badge>
+                <Badge variant="destructive">A {row.absent}</Badge>
+                <Badge variant="secondary">L {row.late}</Badge>
+                <span className="ml-auto">Total: {row.total}</span>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
