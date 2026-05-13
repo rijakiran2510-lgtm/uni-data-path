@@ -14,16 +14,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
+import { Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { toast, Toaster } from "sonner";
+import nutechLogo from "@/assets/nutech-logo.webp";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
 type Teacher = { id: string; name: string; department: string };
-type Student = { id: string; full_name: string; email: string; department: string; semester: number };
+type Student = { id: string; student_id: string; full_name: string; email: string; department: string; semester: number };
 type Course = { id: string; name: string; teacher_id: string | null };
 type Attendance = {
   id: string;
