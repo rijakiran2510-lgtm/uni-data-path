@@ -32,19 +32,22 @@ type Attendance = {
   attendance_date: string;
   status: string;
 };
+type Enrollment = { id: string; student_id: string; course_id: string };
 
 function Dashboard() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
 
   const loadAll = async () => {
-    const [t, s, c, a] = await Promise.all([
+    const [t, s, c, a, e] = await Promise.all([
       supabase.from("teachers").select("*").order("created_at", { ascending: false }),
       supabase.from("students").select("*").order("created_at", { ascending: false }),
       supabase.from("courses").select("*").order("created_at", { ascending: false }),
       supabase.from("attendance").select("*").order("attendance_date", { ascending: false }),
+      supabase.from("enrollments").select("*"),
     ]);
     if (t.data) setTeachers(t.data);
     if (s.data) setStudents(s.data);
