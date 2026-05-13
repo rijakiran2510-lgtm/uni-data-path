@@ -53,6 +53,7 @@ function Dashboard() {
     if (s.data) setStudents(s.data);
     if (c.data) setCourses(c.data);
     if (a.data) setAttendance(a.data);
+    if (e.data) setEnrollments(e.data);
   };
 
   useEffect(() => {
