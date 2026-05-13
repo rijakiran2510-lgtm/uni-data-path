@@ -114,6 +114,7 @@ export type Database = {
           full_name: string
           id: string
           semester: number
+          student_id: string
         }
         Insert: {
           created_at?: string
@@ -122,6 +123,7 @@ export type Database = {
           full_name: string
           id?: string
           semester?: number
+          student_id?: string
         }
         Update: {
           created_at?: string
@@ -130,6 +132,7 @@ export type Database = {
           full_name?: string
           id?: string
           semester?: number
+          student_id?: string
         }
         Relationships: []
       }

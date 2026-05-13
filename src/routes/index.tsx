@@ -14,16 +14,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
+import { Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { toast, Toaster } from "sonner";
+import nutechLogo from "@/assets/nutech-logo.webp";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
 type Teacher = { id: string; name: string; department: string };
-type Student = { id: string; full_name: string; email: string; department: string; semester: number };
+type Student = { id: string; student_id: string; full_name: string; email: string; department: string; semester: number };
 type Course = { id: string; name: string; teacher_id: string | null };
 type Attendance = {
   id: string;
@@ -64,14 +65,16 @@ function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/40">
       <Toaster richColors position="top-right" />
       <header className="border-b bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-6 py-6 flex items-center gap-3">
-          <div className="size-12 rounded-xl bg-primary text-primary-foreground grid place-items-center">
-            <GraduationCap className="size-6" />
-          </div>
+        <div className="container mx-auto px-6 py-6 flex items-center gap-4">
+          <img
+            src={nutechLogo}
+            alt="NUTECH logo"
+            className="size-14 rounded-xl object-contain bg-white p-1 ring-1 ring-border"
+          />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">University Tracking System</h1>
+            <h1 className="text-3xl font-bold tracking-tight">NUTECH</h1>
             <p className="text-sm text-muted-foreground">
-              Live database powered by Lovable Cloud
+              National University of Technology — Tracking System
             </p>
           </div>
         </div>
@@ -80,7 +83,7 @@ function Dashboard() {
       <main className="container mx-auto px-6 py-8 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard icon={<Users className="size-5" />} label="Students" value={students.length} />
-          <StatCard icon={<GraduationCap className="size-5" />} label="Teachers" value={teachers.length} />
+          <StatCard icon={<Users className="size-5" />} label="Teachers" value={teachers.length} />
           <StatCard icon={<BookOpen className="size-5" />} label="Courses" value={courses.length} />
           <StatCard icon={<ClipboardList className="size-5" />} label="Attendance" value={attendance.length} />
         </div>
@@ -142,13 +145,14 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 }
 
 function StudentsPanel({ students, reload }: { students: Student[]; reload: () => void }) {
-  const [form, setForm] = useState({ full_name: "", email: "", department: "CS", semester: 1 });
+  const [form, setForm] = useState({ student_id: "", full_name: "", email: "", department: "CS", semester: 1 });
   const submit = async () => {
-    if (!form.full_name) return toast.error("Name is required");
+    if (!form.student_id.trim()) return toast.error("Student ID is required");
+    if (!form.full_name.trim()) return toast.error("Name is required");
     const { error } = await supabase.from("students").insert(form);
     if (error) return toast.error(error.message);
     toast.success("Student added");
-    setForm({ full_name: "", email: "", department: "CS", semester: 1 });
+    setForm({ student_id: "", full_name: "", email: "", department: "CS", semester: 1 });
     reload();
   };
   const del = async (id: string) => {
@@ -160,8 +164,9 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
     <Card>
       <CardHeader><CardTitle>Add Student</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid md:grid-cols-4 gap-3">
-          <div><Label>Full Name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+        <div className="grid md:grid-cols-5 gap-3">
+          <div><Label>Student ID *</Label><Input value={form.student_id} onChange={(e) => setForm({ ...form, student_id: e.target.value })} placeholder="e.g. NU-2025-001" /></div>
+          <div><Label>Full Name *</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
           <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
           <div><Label>Semester</Label><Input type="number" value={form.semester} onChange={(e) => setForm({ ...form, semester: Number(e.target.value) })} /></div>
@@ -172,7 +177,7 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
           {students.map((s) => (
             <div key={s.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
               <div>
-                <p className="font-medium">{s.full_name}</p>
+                <p className="font-medium">{s.full_name} <span className="text-xs font-mono text-muted-foreground ml-2">[{s.student_id || "—"}]</span></p>
                 <p className="text-xs text-muted-foreground">{s.email} · {s.department} · Sem {s.semester}</p>
               </div>
               <Button size="icon" variant="ghost" onClick={() => del(s.id)}><Trash2 className="size-4" /></Button>
@@ -382,7 +387,7 @@ function AttendancePanel({
                     <SelectTrigger><SelectValue placeholder={availableToEnroll.length ? "Select student" : "All students enrolled"} /></SelectTrigger>
                     <SelectContent>
                       {availableToEnroll.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>
+                        <SelectItem key={s.id} value={s.id}>{s.student_id ? `[${s.student_id}] ` : ""}{s.full_name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -409,7 +414,7 @@ function AttendancePanel({
                         <tr key={student.id} className="border-t hover:bg-muted/30">
                           <td className="p-2 font-medium sticky left-0 bg-card z-10">{student.full_name}</td>
                           <td className="p-2 font-mono text-muted-foreground sticky left-44 bg-card z-10">
-                            {student.id.slice(0, 6)}
+                            {student.student_id || "—"}
                           </td>
                           {days.map((d) => {
                             const date = dateStr(d);
