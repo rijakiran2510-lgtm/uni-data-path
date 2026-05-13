@@ -276,83 +276,182 @@ function CoursesPanel({ courses, teachers, reload }: { courses: Course[]; teache
 }
 
 function AttendancePanel({
-  attendance, students, courses, reload,
-}: { attendance: Attendance[]; students: Student[]; courses: Course[]; reload: () => void }) {
-  const [form, setForm] = useState({
-    student_id: "",
-    course_id: "",
-    attendance_date: new Date().toISOString().slice(0, 10),
-    status: "Present",
-  });
-  const submit = async () => {
-    if (!form.student_id || !form.course_id) return toast.error("Pick student & course");
-    const { error } = await supabase.from("attendance").insert(form);
+  attendance, students, courses, enrollments, reload,
+}: {
+  attendance: Attendance[];
+  students: Student[];
+  courses: Course[];
+  enrollments: Enrollment[];
+  reload: () => void;
+}) {
+  const today = new Date();
+  const [month, setMonth] = useState(
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`,
+  );
+
+  const [yearStr, monthStr] = month.split("-");
+  const year = Number(yearStr);
+  const monthIdx = Number(monthStr) - 1;
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const dateStr = (d: number) =>
+    `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+  const cycleCell = async (studentId: string, courseId: string, date: string) => {
+    const existing = attendance.find(
+      (a) => a.student_id === studentId && a.course_id === courseId && a.attendance_date === date,
+    );
+    if (!existing) {
+      const { error } = await supabase
+        .from("attendance")
+        .insert({ student_id: studentId, course_id: courseId, attendance_date: date, status: "Present" });
+      if (error) return toast.error(error.message);
+    } else if (existing.status === "Present") {
+      const { error } = await supabase
+        .from("attendance")
+        .update({ status: "Absent" })
+        .eq("id", existing.id);
+      if (error) return toast.error(error.message);
+    } else {
+      const { error } = await supabase.from("attendance").delete().eq("id", existing.id);
+      if (error) return toast.error(error.message);
+    }
+    reload();
+  };
+
+  const enroll = async (courseId: string, studentId: string) => {
+    if (!studentId) return;
+    const { error } = await supabase
+      .from("enrollments")
+      .insert({ course_id: courseId, student_id: studentId });
     if (error) return toast.error(error.message);
-    toast.success("Attendance marked");
+    toast.success("Student enrolled");
     reload();
   };
-  const del = async (id: string) => {
-    await supabase.from("attendance").delete().eq("id", id);
+
+  const unenroll = async (id: string) => {
+    await supabase.from("enrollments").delete().eq("id", id);
     reload();
   };
+
   return (
-    <Card>
-      <CardHeader><CardTitle>Mark Attendance</CardTitle></CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid md:grid-cols-4 gap-3">
+    <div className="space-y-4">
+      <Card>
+        <CardContent className="p-4 flex flex-wrap items-end gap-3">
           <div>
-            <Label>Student</Label>
-            <Select value={form.student_id} onValueChange={(v) => setForm({ ...form, student_id: v })}>
-              <SelectTrigger><SelectValue placeholder="Student" /></SelectTrigger>
-              <SelectContent>
-                {students.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <Label>Attendance Month</Label>
+            <Input
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="w-44"
+            />
           </div>
-          <div>
-            <Label>Course</Label>
-            <Select value={form.course_id} onValueChange={(v) => setForm({ ...form, course_id: v })}>
-              <SelectTrigger><SelectValue placeholder="Course" /></SelectTrigger>
-              <SelectContent>
-                {courses.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div><Label>Date</Label><Input type="date" value={form.attendance_date} onChange={(e) => setForm({ ...form, attendance_date: e.target.value })} /></div>
-          <div>
-            <Label>Status</Label>
-            <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Present">Present</SelectItem>
-                <SelectItem value="Absent">Absent</SelectItem>
-                <SelectItem value="Late">Late</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <Button onClick={submit}>Mark</Button>
-        <div className="border-t pt-4 space-y-2">
-          {attendance.length === 0 && <p className="text-sm text-muted-foreground">No records yet.</p>}
-          {attendance.map((a) => {
-            const s = students.find((x) => x.id === a.student_id);
-            const c = courses.find((x) => x.id === a.course_id);
-            return (
-              <div key={a.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
-                <div className="flex items-center gap-3">
-                  <Badge variant={a.status === "Present" ? "default" : a.status === "Absent" ? "destructive" : "secondary"}>{a.status}</Badge>
-                  <div>
-                    <p className="font-medium">{s?.full_name ?? "?"} · {c?.name ?? "?"}</p>
-                    <p className="text-xs text-muted-foreground">{a.attendance_date}</p>
-                  </div>
+          <p className="text-sm text-muted-foreground">
+            Click a cell to cycle: empty → <span className="font-semibold text-primary">P</span> → <span className="font-semibold text-destructive">A</span> → empty.
+          </p>
+        </CardContent>
+      </Card>
+
+      {courses.length === 0 && (
+        <Card><CardContent className="p-6 text-sm text-muted-foreground">No courses yet. Add one in the Courses tab.</CardContent></Card>
+      )}
+
+      {courses.map((course) => {
+        const courseEnrollments = enrollments.filter((e) => e.course_id === course.id);
+        const enrolledStudents = courseEnrollments
+          .map((e) => ({ enrollment: e, student: students.find((s) => s.id === e.student_id) }))
+          .filter((x): x is { enrollment: Enrollment; student: Student } => !!x.student);
+        const availableToEnroll = students.filter(
+          (s) => !courseEnrollments.some((e) => e.student_id === s.id),
+        );
+
+        return (
+          <Card key={course.id}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BookOpen className="size-5" /> {course.name}
+                <Badge variant="secondary" className="ml-2">{enrolledStudents.length} students</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="flex-1 min-w-48">
+                  <Label>Enroll a student</Label>
+                  <Select onValueChange={(v) => enroll(course.id, v)} value="">
+                    <SelectTrigger><SelectValue placeholder={availableToEnroll.length ? "Select student" : "All students enrolled"} /></SelectTrigger>
+                    <SelectContent>
+                      {availableToEnroll.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-                <Button size="icon" variant="ghost" onClick={() => del(a.id)}><Trash2 className="size-4" /></Button>
               </div>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
+
+              {enrolledStudents.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No students enrolled yet.</p>
+              ) : (
+                <div className="overflow-x-auto border rounded-lg">
+                  <table className="text-xs">
+                    <thead className="bg-muted/60 sticky top-0">
+                      <tr>
+                        <th className="text-left p-2 font-medium sticky left-0 bg-muted/60 z-10 min-w-44">Student</th>
+                        <th className="text-left p-2 font-medium sticky left-44 bg-muted/60 z-10 min-w-24">ID</th>
+                        {days.map((d) => (
+                          <th key={d} className="p-1 font-medium text-center w-8">{d}</th>
+                        ))}
+                        <th className="p-2 w-8"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {enrolledStudents.map(({ enrollment, student }) => (
+                        <tr key={student.id} className="border-t hover:bg-muted/30">
+                          <td className="p-2 font-medium sticky left-0 bg-card z-10">{student.full_name}</td>
+                          <td className="p-2 font-mono text-muted-foreground sticky left-44 bg-card z-10">
+                            {student.id.slice(0, 6)}
+                          </td>
+                          {days.map((d) => {
+                            const date = dateStr(d);
+                            const rec = attendance.find(
+                              (a) => a.student_id === student.id && a.course_id === course.id && a.attendance_date === date,
+                            );
+                            const cls =
+                              rec?.status === "Present"
+                                ? "bg-primary text-primary-foreground"
+                                : rec?.status === "Absent"
+                                  ? "bg-destructive text-destructive-foreground"
+                                  : "bg-background hover:bg-muted";
+                            const label = rec?.status === "Present" ? "P" : rec?.status === "Absent" ? "A" : "";
+                            return (
+                              <td key={d} className="p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => cycleCell(student.id, course.id, date)}
+                                  className={`w-7 h-7 rounded border text-[11px] font-bold transition-colors ${cls}`}
+                                  title={date}
+                                >
+                                  {label}
+                                </button>
+                              </td>
+                            );
+                          })}
+                          <td className="p-2">
+                            <Button size="icon" variant="ghost" onClick={() => unenroll(enrollment.id)}>
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
   );
 }
 
