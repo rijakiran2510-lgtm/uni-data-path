@@ -145,13 +145,14 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 }
 
 function StudentsPanel({ students, reload }: { students: Student[]; reload: () => void }) {
-  const [form, setForm] = useState({ full_name: "", email: "", department: "CS", semester: 1 });
+  const [form, setForm] = useState({ student_id: "", full_name: "", email: "", department: "CS", semester: 1 });
   const submit = async () => {
-    if (!form.full_name) return toast.error("Name is required");
+    if (!form.student_id.trim()) return toast.error("Student ID is required");
+    if (!form.full_name.trim()) return toast.error("Name is required");
     const { error } = await supabase.from("students").insert(form);
     if (error) return toast.error(error.message);
     toast.success("Student added");
-    setForm({ full_name: "", email: "", department: "CS", semester: 1 });
+    setForm({ student_id: "", full_name: "", email: "", department: "CS", semester: 1 });
     reload();
   };
   const del = async (id: string) => {
@@ -163,8 +164,9 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
     <Card>
       <CardHeader><CardTitle>Add Student</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid md:grid-cols-4 gap-3">
-          <div><Label>Full Name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+        <div className="grid md:grid-cols-5 gap-3">
+          <div><Label>Student ID *</Label><Input value={form.student_id} onChange={(e) => setForm({ ...form, student_id: e.target.value })} placeholder="e.g. NU-2025-001" /></div>
+          <div><Label>Full Name *</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
           <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
           <div><Label>Semester</Label><Input type="number" value={form.semester} onChange={(e) => setForm({ ...form, semester: Number(e.target.value) })} /></div>
@@ -175,7 +177,7 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
           {students.map((s) => (
             <div key={s.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
               <div>
-                <p className="font-medium">{s.full_name}</p>
+                <p className="font-medium">{s.full_name} <span className="text-xs font-mono text-muted-foreground ml-2">[{s.student_id || "—"}]</span></p>
                 <p className="text-xs text-muted-foreground">{s.email} · {s.department} · Sem {s.semester}</p>
               </div>
               <Button size="icon" variant="ghost" onClick={() => del(s.id)}><Trash2 className="size-4" /></Button>
