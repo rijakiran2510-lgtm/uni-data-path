@@ -1,0 +1,2 @@
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS student_id text NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS students_student_id_unique ON public.students(student_id) WHERE student_id <> '';
