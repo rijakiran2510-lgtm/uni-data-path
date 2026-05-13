@@ -65,14 +65,16 @@ function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/40">
       <Toaster richColors position="top-right" />
       <header className="border-b bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-6 py-6 flex items-center gap-3">
-          <div className="size-12 rounded-xl bg-primary text-primary-foreground grid place-items-center">
-            <GraduationCap className="size-6" />
-          </div>
+        <div className="container mx-auto px-6 py-6 flex items-center gap-4">
+          <img
+            src={nutechLogo}
+            alt="NUTECH logo"
+            className="size-14 rounded-xl object-contain bg-white p-1 ring-1 ring-border"
+          />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">University Tracking System</h1>
+            <h1 className="text-3xl font-bold tracking-tight">NUTECH</h1>
             <p className="text-sm text-muted-foreground">
-              Live database powered by Lovable Cloud
+              National University of Technology — Tracking System
             </p>
           </div>
         </div>
@@ -81,7 +83,7 @@ function Dashboard() {
       <main className="container mx-auto px-6 py-8 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard icon={<Users className="size-5" />} label="Students" value={students.length} />
-          <StatCard icon={<GraduationCap className="size-5" />} label="Teachers" value={teachers.length} />
+          <StatCard icon={<Users className="size-5" />} label="Teachers" value={teachers.length} />
           <StatCard icon={<BookOpen className="size-5" />} label="Courses" value={courses.length} />
           <StatCard icon={<ClipboardList className="size-5" />} label="Attendance" value={attendance.length} />
         </div>
