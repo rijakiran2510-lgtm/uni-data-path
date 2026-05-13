@@ -387,7 +387,7 @@ function AttendancePanel({
                     <SelectTrigger><SelectValue placeholder={availableToEnroll.length ? "Select student" : "All students enrolled"} /></SelectTrigger>
                     <SelectContent>
                       {availableToEnroll.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>
+                        <SelectItem key={s.id} value={s.id}>{s.student_id ? `[${s.student_id}] ` : ""}{s.full_name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
