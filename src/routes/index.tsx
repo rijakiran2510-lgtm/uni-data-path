@@ -108,6 +108,7 @@ function Dashboard() {
               attendance={attendance}
               students={students}
               courses={courses}
+              enrollments={enrollments}
               reload={loadAll}
             />
           </TabsContent>
