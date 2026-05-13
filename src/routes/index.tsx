@@ -414,7 +414,7 @@ function AttendancePanel({
                         <tr key={student.id} className="border-t hover:bg-muted/30">
                           <td className="p-2 font-medium sticky left-0 bg-card z-10">{student.full_name}</td>
                           <td className="p-2 font-mono text-muted-foreground sticky left-44 bg-card z-10">
-                            {student.id.slice(0, 6)}
+                            {student.student_id || "—"}
                           </td>
                           {days.map((d) => {
                             const date = dateStr(d);
