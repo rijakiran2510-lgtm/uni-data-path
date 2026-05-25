@@ -131,7 +131,7 @@ type Attendance = {
 };
 type Enrollment = { id: string; student_id: string; course_id: string };
 
-function Dashboard() {
+function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -165,16 +165,21 @@ function Dashboard() {
           <img
             src={nutechLogo}
             alt="NUTECH logo"
+            width={1024}
+            height={1024}
+            loading="lazy"
             className="size-14 rounded-xl object-contain bg-white p-1 ring-1 ring-border"
           />
-          <div>
+          <div className="flex-1">
             <h1 className="text-3xl font-bold tracking-tight">NUTECH</h1>
             <p className="text-sm text-muted-foreground">
               National University of Technology — Tracking System
             </p>
           </div>
+          <Button variant="outline" size="sm" onClick={onLogout}>Logout</Button>
         </div>
       </header>
+
 
       <main className="container mx-auto px-6 py-8 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
