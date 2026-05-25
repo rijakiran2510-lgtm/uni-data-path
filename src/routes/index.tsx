@@ -371,7 +371,15 @@ function CoursesPanel({ courses, teachers, reload }: { courses: Course[]; teache
       <CardHeader><CardTitle>Add Course</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-2 gap-3">
-          <div><Label>Course Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div>
+            <Label>Course Name</Label>
+            <Select value={form.name} onValueChange={(v) => setForm({ ...form, name: v })}>
+              <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
+              <SelectContent>
+                {COURSE_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div>
             <Label>Teacher</Label>
             <Select value={form.teacher_id ?? ""} onValueChange={(v) => setForm({ ...form, teacher_id: v || null })}>
