@@ -270,7 +270,15 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
           <div><Label>Full Name *</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
           <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
-          <div><Label>Semester</Label><Input type="number" value={form.semester} onChange={(e) => setForm({ ...form, semester: Number(e.target.value) })} /></div>
+          <div>
+            <Label>Semester</Label>
+            <Select value={String(form.semester)} onValueChange={(v) => setForm({ ...form, semester: Number(v) })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SEMESTERS.map((n) => <SelectItem key={n} value={String(n)}>{ordinal(n)} Semester</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         <Button onClick={submit}>Add Student</Button>
         <div className="border-t pt-4 space-y-2">
