@@ -20,8 +20,110 @@ import { toast, Toaster } from "sonner";
 import nutechLogo from "@/assets/nutech-logo.webp";
 
 export const Route = createFileRoute("/")({
-  component: Dashboard,
+  component: App,
 });
+
+const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
+const COURSE_OPTIONS = ["OOP", "OOP Lab", "Islamiat", "Data Base", "Data Base Lab", "DLD", "DLD Lab", "Calculus", "Probability", "MVC", "LA"];
+const TEACHER_OPTIONS = ["Faryal", "Zainab", "Hoorya", "Atta", "Maryum", "Attiya", "Tabinda", "Molvi Sahab"];
+
+const AUTH_KEY = "nutech_auth";
+const PWD_KEY = "nutech_pwd";
+const DEFAULT_PWD = "admin123";
+
+const ordinal = (n: number) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
+
+function App() {
+  const [authed, setAuthed] = useState(false);
+  useEffect(() => {
+    setAuthed(localStorage.getItem(AUTH_KEY) === "1");
+  }, []);
+  if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
+  return <Dashboard onLogout={() => { localStorage.removeItem(AUTH_KEY); setAuthed(false); }} />;
+}
+
+function LoginPage({ onLogin }: { onLogin: () => void }) {
+  const [mode, setMode] = useState<"login" | "forgot">("login");
+  const [password, setPassword] = useState("");
+  const [oldPwd, setOldPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+
+  const currentPwd = () => localStorage.getItem(PWD_KEY) || DEFAULT_PWD;
+
+  const submitLogin = () => {
+    if (password === currentPwd()) {
+      localStorage.setItem(AUTH_KEY, "1");
+      toast.success("Welcome to NUTECH");
+      onLogin();
+    } else {
+      toast.error("Incorrect password");
+    }
+  };
+
+  const submitForgot = () => {
+    if (oldPwd !== currentPwd()) return toast.error("Old password is incorrect (required to change)");
+    if (newPwd.length < 6) return toast.error("New password must be at least 6 characters");
+    if (newPwd !== confirmPwd) return toast.error("Passwords do not match");
+    localStorage.setItem(PWD_KEY, newPwd);
+    toast.success("Password updated. Please log in.");
+    setMode("login");
+    setOldPwd(""); setNewPwd(""); setConfirmPwd(""); setPassword("");
+  };
+
+  return (
+    <div className="min-h-screen grid place-items-center bg-gradient-to-br from-background via-background to-muted/40 p-6">
+      <Toaster richColors position="top-right" />
+      <Card className="w-full max-w-md">
+        <CardHeader className="items-center text-center space-y-3">
+          <img src={nutechLogo} alt="NUTECH logo" width={1024} height={1024} loading="lazy" className="size-20 rounded-xl object-contain bg-white p-1 ring-1 ring-border" />
+          <div>
+            <CardTitle className="text-2xl">NUTECH</CardTitle>
+            <p className="text-sm text-muted-foreground">Tracking System</p>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {mode === "login" ? (
+            <>
+              <div>
+                <Label>Password</Label>
+                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submitLogin()} placeholder="Enter admin password" />
+              </div>
+              <Button className="w-full" onClick={submitLogin}>Login</Button>
+              <button type="button" className="text-xs text-muted-foreground hover:text-primary w-full text-center" onClick={() => setMode("forgot")}>
+                Forgot / Change password?
+              </button>
+            </>
+          ) : (
+            <>
+              <div>
+                <Label>Old Password <span className="text-destructive">*</span></Label>
+                <Input type="password" value={oldPwd} onChange={(e) => setOldPwd(e.target.value)} placeholder="Required to change password" />
+                <p className="text-[11px] text-muted-foreground mt-1">For first-time change, the old password is <span className="font-mono">admin123</span>.</p>
+              </div>
+              <div>
+                <Label>New Password</Label>
+                <Input type="password" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} />
+              </div>
+              <div>
+                <Label>Confirm New Password</Label>
+                <Input type="password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} />
+              </div>
+              <Button className="w-full" onClick={submitForgot}>Update Password</Button>
+              <button type="button" className="text-xs text-muted-foreground hover:text-primary w-full text-center" onClick={() => setMode("login")}>
+                Back to login
+              </button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 type Teacher = { id: string; name: string; department: string };
 type Student = { id: string; student_id: string; full_name: string; email: string; department: string; semester: number };
@@ -35,7 +137,7 @@ type Attendance = {
 };
 type Enrollment = { id: string; student_id: string; course_id: string };
 
-function Dashboard() {
+function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -69,16 +171,21 @@ function Dashboard() {
           <img
             src={nutechLogo}
             alt="NUTECH logo"
+            width={1024}
+            height={1024}
+            loading="lazy"
             className="size-14 rounded-xl object-contain bg-white p-1 ring-1 ring-border"
           />
-          <div>
+          <div className="flex-1">
             <h1 className="text-3xl font-bold tracking-tight">NUTECH</h1>
             <p className="text-sm text-muted-foreground">
               National University of Technology — Tracking System
             </p>
           </div>
+          <Button variant="outline" size="sm" onClick={onLogout}>Logout</Button>
         </div>
       </header>
+
 
       <main className="container mx-auto px-6 py-8 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -169,7 +276,15 @@ function StudentsPanel({ students, reload }: { students: Student[]; reload: () =
           <div><Label>Full Name *</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
           <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
-          <div><Label>Semester</Label><Input type="number" value={form.semester} onChange={(e) => setForm({ ...form, semester: Number(e.target.value) })} /></div>
+          <div>
+            <Label>Semester</Label>
+            <Select value={String(form.semester)} onValueChange={(v) => setForm({ ...form, semester: Number(v) })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SEMESTERS.map((n) => <SelectItem key={n} value={String(n)}>{ordinal(n)} Semester</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         <Button onClick={submit}>Add Student</Button>
         <div className="border-t pt-4 space-y-2">
@@ -208,7 +323,15 @@ function TeachersPanel({ teachers, reload }: { teachers: Teacher[]; reload: () =
       <CardHeader><CardTitle>Add Teacher</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-2 gap-3">
-          <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div>
+            <Label>Name</Label>
+            <Select value={form.name} onValueChange={(v) => setForm({ ...form, name: v })}>
+              <SelectTrigger><SelectValue placeholder="Select teacher" /></SelectTrigger>
+              <SelectContent>
+                {TEACHER_OPTIONS.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
         </div>
         <Button onClick={submit}>Add Teacher</Button>
@@ -248,7 +371,15 @@ function CoursesPanel({ courses, teachers, reload }: { courses: Course[]; teache
       <CardHeader><CardTitle>Add Course</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-2 gap-3">
-          <div><Label>Course Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div>
+            <Label>Course Name</Label>
+            <Select value={form.name} onValueChange={(v) => setForm({ ...form, name: v })}>
+              <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
+              <SelectContent>
+                {COURSE_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div>
             <Label>Teacher</Label>
             <Select value={form.teacher_id ?? ""} onValueChange={(v) => setForm({ ...form, teacher_id: v || null })}>
