@@ -323,7 +323,15 @@ function TeachersPanel({ teachers, reload }: { teachers: Teacher[]; reload: () =
       <CardHeader><CardTitle>Add Teacher</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-2 gap-3">
-          <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div>
+            <Label>Name</Label>
+            <Select value={form.name} onValueChange={(v) => setForm({ ...form, name: v })}>
+              <SelectTrigger><SelectValue placeholder="Select teacher" /></SelectTrigger>
+              <SelectContent>
+                {TEACHER_OPTIONS.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div><Label>Department</Label><Input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></div>
         </div>
         <Button onClick={submit}>Add Teacher</Button>
