@@ -17,7 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Users, BookOpen, ClipboardList, Trash2, BarChart3 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { toast, Toaster } from "sonner";
-import nutechLogo from "@/assets/nutech-logo.webp";
+import nutechLogo from "@/assets/nutech-logo.png";
+import { GraduationCap, ShieldCheck, BookMarked, Sparkles, Lock } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: App,
